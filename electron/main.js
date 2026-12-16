@@ -4,7 +4,7 @@ const grpc = require('@grpc/grpc-js');
 const protoLoader = require('@grpc/proto-loader');
 
 const ADDR = process.env.MARKET_ADDR || 'localhost:50051';
-const PROTO = path.join(__dirname, '..', '..', 'proto', 'crypto-game', 'v1', 'crypto-game.proto');
+const PROTO = path.join(__dirname, '..', 'proto', 'crypto-game', 'v1', 'crypto-game.proto');
 const DEV = process.argv.includes('--dev');
 const STALE_AFTER_MS = 4000; // bu süre veri gelmezse bağlantı "kesik" sayılır
 const RETRY_MS = 2000;
