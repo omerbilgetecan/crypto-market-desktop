@@ -12,3 +12,16 @@ contextBridge.exposeInMainWorld('market', {
   onPrice: (cb) => listen('market:price', cb),
   onStatus: (cb) => listen('market:status', cb),
 });
+
+contextBridge.exposeInMainWorld('auth', {
+  login: (username, password) => ipcRenderer.invoke('auth:login', { username, password }),
+  register: (username, password) => ipcRenderer.invoke('auth:register', { username, password }),
+  getAddress: () => ipcRenderer.invoke('auth:address'),
+  logout: () => ipcRenderer.invoke('auth:logout'),
+});
+
+contextBridge.exposeInMainWorld('trade', {
+  buy: (name, amount) => ipcRenderer.invoke('trade:execute', { side: 'buy', name, amount }),
+  sell: (name, amount) => ipcRenderer.invoke('trade:execute', { side: 'sell', name, amount }),
+  portfolio: () => ipcRenderer.invoke('portfolio:get'),
+});

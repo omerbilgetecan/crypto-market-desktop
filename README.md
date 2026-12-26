@@ -6,6 +6,7 @@
 
 - Node.js 18+
 - Çalışan bir `crypto-market-service` (varsayılan: `localhost:50051`)
+- Çalışan bir `mini-market` kimlik servisi (giriş/kayıt, varsayılan: `http://localhost:8085`)
 
 ## Kurulum ve çalıştırma
 
@@ -23,6 +24,16 @@ Servis adresini `MARKET_ADDR` ortam değişkeniyle değiştirebilirsiniz:
 ```bash
 MARKET_ADDR=192.168.1.10:50051 npm run dev
 ```
+
+Kimlik servisinin adresi `AUTH_ADDR` ile değişir:
+
+```bash
+AUTH_ADDR=http://192.168.1.10:8085 npm run dev
+```
+
+Al/sat istekleri `crypto-market-service` içindeki HTTP sunucusuna gider (`TRADE_ADDR`, varsayılan `http://localhost:8081`).
+
+Uygulama açılışta giriş/kayıt ekranı gösterir. Servis token dönmediği için oturum yalnızca uygulama açıkken tutulur. Portföy ve bakiyeyi dönen bir endpoint olmadığı için profil ekranı bunları veritabanından salt okuma ile alır (`DB_URL`, varsayılan `postgres://postgres@localhost:5432/crypto_db`). Her al/sat işleminden sonra bakiye de buradan yenilenir.
 
 ## Yapı
 

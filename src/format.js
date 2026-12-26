@@ -16,3 +16,9 @@ const pctFmt = new Intl.NumberFormat('tr-TR', {
 export function pct(x) {
   return x == null ? '—' : `${pctFmt.format(x * 100)}%`;
 }
+
+const moneyFmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export function money(x) {
+  return x == null ? '—' : moneyFmt.format(x);
+}

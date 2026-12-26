@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Chart from './Chart.jsx';
+import Trade, { qtyFmt } from './Trade.jsx';
+import Profile from './Profile.jsx';
 import { COINS, EXTERNAL_COIN, EXTERNAL_STALE_S } from './coins.js';
-import { fmt, pct } from './format.js';
+import { fmt, money, pct } from './format.js';
 import { useMarket } from './useMarket.js';
 
 const SPARK = 40;
@@ -44,7 +46,9 @@ function Price({ value }) {
   return <span key={tick} className={`px${dir > 0 ? ' fu' : dir < 0 ? ' fd' : ''}`}>{fmt(value)}</span>;
 }
 
-export default function App() {
+export default function App({ user, onBalance, onLogout }) {
+  const [fills, setFills] = useState([]);
+  const [view, setView] = useState('market');
   const { coins, status, events, address, now } = useMarket(COINS);
   const [selected, setSelected] = useState(EXTERNAL_COIN);
   const [query, setQuery] = useState('');
@@ -68,6 +72,7 @@ export default function App() {
   }, [data, query, sort]);
 
   const cur = data.find((c) => c.name === selected);
+  const lastPrices = useMemo(() => Object.fromEntries(data.map((c) => [c.name, c.s?.last ?? null])), [data]);
   const lastDataAt = Math.max(0, ...COINS.map((n) => coins[n].hist.at(-1)?.t ?? 0));
   const sinceData = lastDataAt ? Math.max(0, Math.round((now - lastDataAt) / 1000)) : null;
   const streaming = COINS.filter((n) => coins[n].hist.length).length;
@@ -90,9 +95,32 @@ export default function App() {
           <h1>Piyasa Ekranı</h1>
           <p className="sub">crypto-market-service fiyatları, canlı akış</p>
         </div>
-        <span className="pill mono">{address || '…'}</span>
+        <div className="top-actions">
+          <span className="pill mono">{address || '…'}</span>
+          <button
+            type="button" className="btn"
+            onClick={() => setView((v) => (v === 'profile' ? 'market' : 'profile'))}
+          >
+            {view === 'profile' ? 'Piyasa' : 'Profil'}
+          </button>
+          <div className="acct" aria-label="Hesap">
+            <span className="acct-name">{user.username}</span>
+            <span className="acct-bal mono" title="Bakiye">{money(user.balance)}</span>
+          </div>
+          <button type="button" className="btn" onClick={onLogout}>Çıkış</button>
+        </div>
       </header>
 
+      {view === 'profile' ? (
+        <Profile
+          user={user}
+          prices={lastPrices}
+          fills={fills}
+          onBalance={onBalance}
+          onPick={(name) => { setSelected(name); setView('market'); }}
+        />
+      ) : (
+        <>
       {status.state === 'down' && (
         <div className="banner" role="alert">
           Servise ulaşılamıyor. Go servisinin çalıştığından emin ol, bağlantı her 2 saniyede bir yeniden denenir.
@@ -196,6 +224,31 @@ export default function App() {
             </p>
           </section>
 
+          <Trade
+            name={cur.name}
+            price={cur.s?.last}
+            balance={user.balance}
+            onBalance={onBalance}
+            onFill={(f) => setFills((prev) => [f, ...prev].slice(0, 20))}
+          />
+
+          {fills.length > 0 && (
+            <section className="panel">
+              <h2>Bu oturumdaki işlemler</h2>
+              <ol className="log fills">
+                {fills.map((f) => (
+                  <li key={f.t}>
+                    <time>{new Date(f.t).toLocaleTimeString('tr-TR')}</time>
+                    <span>
+                      <span className={f.side === 'buy' ? 'up' : 'down'}>{f.side === 'buy' ? 'AL' : 'SAT'}</span>
+                      {' '}{qtyFmt.format(f.qty)} {f.name} @ {fmt(f.price)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
           <section className="panel">
             <h2>Bağlantı günlüğü</h2>
             <ol className="log">
@@ -210,6 +263,8 @@ export default function App() {
           </section>
         </aside>
       </div>
+        </>
+      )}
     </div>
   );
 }
