@@ -20,5 +20,5 @@ export function pct(x) {
 const moneyFmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function money(x) {
-  return x == null ? '—' : moneyFmt.format(x);
+  return x == null ? '—' : `${moneyFmt.format(x)} ₺`;
 }

@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
+import Droplet from './Droplet.jsx';
 
 const MODES = { login: 'Giriş yap', register: 'Kayıt ol' };
 
-export default function Auth({ onAuth }) {
+export default function Auth({ onAuth, waiting, leaving }) {
   const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [password2, setPassword2] = useState('');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [sending, setBusy] = useState(false);
+  const busy = sending || waiting || leaving;
   const [address, setAddress] = useState('');
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export default function Auth({ onAuth }) {
   }
 
   return (
-    <main className="auth">
+    <main className={`auth${leaving ? ' leaving' : ''}`} inert={leaving}>
       <div className="auth-card">
         <div>
           <h1>Piyasa Ekranı</h1>
@@ -51,6 +53,7 @@ export default function Auth({ onAuth }) {
         </div>
 
         <div className="tabs" role="tablist" aria-label="Giriş veya kayıt">
+          <Droplet index={Object.keys(MODES).indexOf(mode)} />
           {Object.entries(MODES).map(([key, label]) => (
             <button
               key={key} type="button" role="tab"
@@ -77,7 +80,7 @@ export default function Auth({ onAuth }) {
               value={password} onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          {mode === 'register' && (
+          <div className={`collapse${mode === 'register' ? ' open' : ''}`} inert={mode !== 'register'}>
             <div className="field">
               <label htmlFor="p2">Şifre (tekrar)</label>
               <input
@@ -85,14 +88,16 @@ export default function Auth({ onAuth }) {
                 value={password2} onChange={(e) => setPassword2(e.target.value)}
               />
             </div>
-          )}
+          </div>
 
           {error && <p className="auth-err" role="alert">{error}</p>}
 
           <button type="submit" className="btn primary" disabled={busy}>
             {busy ? 'Bekleniyor…' : MODES[mode]}
           </button>
-          {mode === 'register' && <p className="auth-hint">Yeni hesaplar 20 birim başlangıç bakiyesiyle açılır.</p>}
+          <div className={`collapse${mode === 'register' ? ' open' : ''}`} inert={mode !== 'register'}>
+            <p className="auth-hint">Yeni hesaplar 20 ₺ başlangıç bakiyesiyle açılır.</p>
+          </div>
         </form>
 
         {address && <p className="auth-hint mono">Kimlik servisi: {address}</p>}

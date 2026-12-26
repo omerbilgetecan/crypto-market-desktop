@@ -176,14 +176,21 @@ setInterval(() => {
   else if (lastError) setStatus({ state: 'down', detail: lastError });
 }, 1000);
 
+// Pencere başlığı, arayüzde seçilen temayla aynı olsun.
+ipcMain.handle('app:theme', (_e, theme) => {
+  if (['light', 'dark', 'system'].includes(theme)) nativeTheme.themeSource = theme;
+});
+
 function createWindow() {
+  nativeTheme.themeSource = 'light';
   win = new BrowserWindow({
     width: 1280,
     height: 820,
     minWidth: 760,
     minHeight: 560,
     autoHideMenuBar: true,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0C1114' : '#EBEEF0',
+    backgroundColor: '#DCE7F7',
+    icon: path.join(__dirname, 'icon.png'),
     title: 'Piyasa Ekranı',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

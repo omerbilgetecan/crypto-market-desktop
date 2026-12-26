@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import CoinIcon from './CoinIcon.jsx';
+import Fills from './Fills.jsx';
 import { fmt, money } from './format.js';
 import { qtyFmt } from './Trade.jsx';
 
@@ -42,35 +44,35 @@ export default function Profile({ user, prices, fills, onBalance, onPick }) {
   rows.sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
 
   return (
-    <div className="profile">
+    <div className="page">
       <section className="panel prof-head">
         <div className="avatar" aria-hidden="true">{user.username.slice(0, 1).toLocaleUpperCase('tr-TR')}</div>
         <div className="prof-id">
           <h2 className="d-name">{user.username}</h2>
           <span className="mono note">Kullanıcı no: {user.userid}</span>
         </div>
-        <button type="button" className="btn" onClick={load} disabled={loading}>
+        <button type="button" className="chip" onClick={load} disabled={loading}>
           {loading ? 'Yenileniyor…' : 'Yenile'}
         </button>
       </section>
 
-      <section className="pipe" aria-label="Hesap özeti">
-        <div>
+      <section className="tiles" aria-label="Hesap özeti">
+        <div className="tile plain">
           <span className="lbl">Toplam varlık</span>
           <span className="val">{money(total)}</span>
           <span className="note">Nakit + coinlerin anlık değeri</span>
         </div>
-        <div>
+        <div className="tile plain">
           <span className="lbl">Nakit bakiye</span>
           <span className="val">{money(balance)}</span>
           <span className="note">Kullanılabilir</span>
         </div>
-        <div>
+        <div className="tile plain">
           <span className="lbl">Coin değeri</span>
           <span className="val">{money(invested)}</span>
           <span className="note">{missing ? `${missing} coinin fiyatı bekleniyor` : 'Canlı fiyatlarla'}</span>
         </div>
-        <div>
+        <div className="tile plain">
           <span className="lbl">Farklı coin</span>
           <span className="val">{rows.length}</span>
           <span className="note">Portföydeki</span>
@@ -79,7 +81,7 @@ export default function Profile({ user, prices, fills, onBalance, onPick }) {
 
       {error && <div className="banner" role="alert">{error}</div>}
 
-      <section className="board" aria-label="Portföy">
+      <section className="board pf" aria-label="Portföy">
         <div className="pf-cols" aria-hidden="true">
           <span>Coin</span><span>Miktar</span><span>Fiyat</span><span>Değer</span><span>Pay</span>
         </div>
@@ -92,7 +94,7 @@ export default function Profile({ user, prices, fills, onBalance, onPick }) {
             {rows.map((r) => (
               <li key={r.name}>
                 <button type="button" className="pf-row" onClick={() => onPick(r.name)} title="Piyasada aç">
-                  <span className="nm"><span>{r.name}</span></span>
+                  <span className="nm"><CoinIcon name={r.name} /><span className="nm-text">{r.name}</span></span>
                   <span className="mono">{qtyFmt.format(r.amount)}</span>
                   <span className="mono">{fmt(r.price)}</span>
                   <span className="mono">{money(r.value)}</span>
@@ -104,22 +106,7 @@ export default function Profile({ user, prices, fills, onBalance, onPick }) {
         )}
       </section>
 
-      {fills.length > 0 && (
-        <section className="panel">
-          <h2>Bu oturumdaki işlemler</h2>
-          <ol className="log fills">
-            {fills.map((f) => (
-              <li key={f.t}>
-                <time>{new Date(f.t).toLocaleTimeString('tr-TR')}</time>
-                <span>
-                  <span className={f.side === 'buy' ? 'up' : 'down'}>{f.side === 'buy' ? 'AL' : 'SAT'}</span>
-                  {' '}{qtyFmt.format(f.qty)} {f.name} @ {fmt(f.price)}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+      {fills.length > 0 && <Fills fills={fills} />}
     </div>
   );
 }

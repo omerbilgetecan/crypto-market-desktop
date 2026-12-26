@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Icon from './icons.jsx';
 import { fmt, money } from './format.js';
 
 // crypto-market-service URL'deki coin adını çözmediği için adında boşluk olan coinler işlem görmüyor.
@@ -29,6 +30,15 @@ export default function Trade({ name, price, balance, onBalance, onFill }) {
     // Fiyat istek anında biraz değişebilir; küçük bir pay bırak.
     const max = Math.floor(((balance * 0.995) / price) * 1e6) / 1e6;
     setAmount(String(max).replace('.', ','));
+  }
+
+  // Adım, bakiyeyle alınabilecek miktarın yaklaşık onda biri: BTC'de 0,0001, Avalanche'da 0,1 gibi.
+  function nudge(dir) {
+    const max = balance > 0 && price > 0 ? balance / price : 10;
+    const exp = Math.min(6, Math.max(-6, Math.floor(Math.log10(max)) - 1));
+    const next = Math.max(0, (qty || 0) + dir * 10 ** exp);
+    const digits = Math.max(0, -exp, (String(amount).split(/[.,]/)[1] ?? '').length);
+    setAmount(next > 0 ? String(Number(next.toFixed(digits))).replace('.', ',') : '');
   }
 
   async function run(side) {
@@ -67,14 +77,26 @@ export default function Trade({ name, price, balance, onBalance, onFill }) {
       ) : (
         <>
           <div className="field">
-            <label htmlFor="amt">Miktar ({name})</label>
+            <label htmlFor="amt">Miktar (<span lang="en">{name}</span>)</label>
             <div className="amt-row">
-              <input
-                id="amt" inputMode="decimal" autoComplete="off" placeholder="0"
-                value={amount} onChange={(e) => setAmount(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') run('buy'); }}
-              />
-              <button type="button" className="btn" onClick={fillMax} disabled={price == null || !balance}>
+              <div className="stepper">
+                <input
+                  id="amt" inputMode="decimal" autoComplete="off" placeholder="0"
+                  value={amount} onChange={(e) => setAmount(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') run('buy');
+                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      nudge(e.key === 'ArrowUp' ? 1 : -1);
+                    }
+                  }}
+                />
+                <span className="steps">
+                  <button type="button" tabIndex={-1} aria-label="Artır" onClick={() => nudge(1)}><Icon name="chevronUp" size={14} /></button>
+                  <button type="button" tabIndex={-1} aria-label="Azalt" onClick={() => nudge(-1)}><Icon name="chevron" size={14} /></button>
+                </span>
+              </div>
+              <button type="button" className="btn primary" onClick={fillMax} disabled={price == null || !balance}>
                 Maks.
               </button>
             </div>

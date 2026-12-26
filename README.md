@@ -35,6 +35,12 @@ Al/sat istekleri `crypto-market-service` içindeki HTTP sunucusuna gider (`TRADE
 
 Uygulama açılışta giriş/kayıt ekranı gösterir. Servis token dönmediği için oturum yalnızca uygulama açıkken tutulur. Portföy ve bakiyeyi dönen bir endpoint olmadığı için profil ekranı bunları veritabanından salt okuma ile alır (`DB_URL`, varsayılan `postgres://postgres@localhost:5432/crypto_db`). Her al/sat işleminden sonra bakiye de buradan yenilenir.
 
+## Arayüz
+
+Giriş başarılı olunca kısa bir geçiş animasyonu oynar (`src/Intro.jsx`); tıklayarak veya bir tuşa basarak atlanabilir.
+
+Sol menüde Piyasa, Favoriler, Geçmiş ve Ayarlar bulunur. Favoriler (kullanıcı başına) ve tema seçimi bu bilgisayarda saklanır; işlem geçmişi yalnızca açık oturumu kapsar.
+
 ## Yapı
 
 - `electron/` — ana süreç ve preload (gRPC istemcisi)

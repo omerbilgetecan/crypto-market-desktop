@@ -20,6 +20,10 @@ contextBridge.exposeInMainWorld('auth', {
   logout: () => ipcRenderer.invoke('auth:logout'),
 });
 
+contextBridge.exposeInMainWorld('desktop', {
+  setTheme: (theme) => ipcRenderer.invoke('app:theme', theme),
+});
+
 contextBridge.exposeInMainWorld('trade', {
   buy: (name, amount) => ipcRenderer.invoke('trade:execute', { side: 'buy', name, amount }),
   sell: (name, amount) => ipcRenderer.invoke('trade:execute', { side: 'sell', name, amount }),
